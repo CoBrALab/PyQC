@@ -1,65 +1,48 @@
 # PyQC
 
-A tool for reviewing QC images and storing ratings.
+PyQC is a PyQt5 desktop application for researchers and analysts who review Quality Control (QC) images. It shows static and animated images beside a ratings table. You can customize the columns, export numeric ratings (`0`–`9`) to CSV, and resume work across sessions.
 
-## Installation
+## Quick start
 
-This project uses [uv](https://github.com/astral-sh/uv) for Python package management.
+PyQC uses [uv](https://github.com/astral-sh/uv) to manage Python dependencies.
 
 ```bash
-# Install uv if you haven't already
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# Install dependencies
+git clone https://github.com/CoBrALab/PyQC.git
+cd PyQC
 uv sync
+uv run pyqc --directory /path/to/images
 ```
 
-## Running
+New to PyQC? Follow the hands-on tutorial: [Rate your first batch of QC images](docs/tutorials/first-qc-session.md).
+
+## Documentation
+
+Browse the [documentation home](docs/README.md) or select the page you need:
+
+- **Tutorial** (guided first session):
+  - [Rate your first batch of QC images](docs/tutorials/first-qc-session.md)
+- **How-to guides** (task directions):
+  - [How to install PyQC](docs/how-to/install-pyqc.md)
+  - [How to generate and resume QC image ratings](docs/how-to/rate-qc-images.md)
+  - [How to customize rating columns](docs/how-to/customize-rating-columns.md)
+- **Reference** (technical specifications):
+  - [CLI and GUI Controls Reference](docs/reference/cli-and-controls.md)
+  - [CSV File Format Reference](docs/reference/csv-format.md)
+
+## Development
+
+Run the test suite with:
 
 ```bash
-# Show help
-uv run pyqc --help
-
-# Review specific images
-uv run pyqc image1.jpg image2.png
-
-# Review all images in a directory
-uv run pyqc --directory /path/to/images
-
-# Load from CSV (resumes from first unrated image)
-uv run pyqc --csv ratings.csv
+uv run pytest
 ```
 
-## Usage
-
-Load data via the command line or use the GUI menu options:
-- **Open Directory**: Load all images from a folder
-- **Open Files**: Select specific image files
-- **Open CSV**: Load a previous CSV file and resume reviewing
-
-### Keyboard Shortcuts
-
-| Key(s) | Action |
-|--------|--------|
-| 0-9 | Assign rating (alternates between QC_Raw and QC_Pre) |
-| W or / | Navigate up without rating |
-| S or * | Navigate down without rating |
-| . | Undo - clear the most recently entered rating cell |
-| +/- | Zoom in/out |
-| Mouse wheel | Zoom in/out |
-
-View Control Settings
-- Menu->Fit to page
-- Menu->Full size
-
-## Development notes
-
-### To re-generate the GUI:
-
-`window1.ui` promotes the image label to `SaneDefaultsImageLabel`, so
-`pyuic5` generates a working `window1.py` with no manual edits:
+If you edit `window1.ui` in Qt Designer, regenerate `window1.py` with `pyuic5` (`window1.ui` promotes the image label to `SaneDefaultsImageLabel`, so no manual edits are required):
 
 ```bash
 pyuic5 window1.ui -o window1.py
 ```
 
+## License
+
+PyQC is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE).
