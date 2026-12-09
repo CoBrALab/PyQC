@@ -9,6 +9,8 @@ This guide shows how to add, rename, remove, and reuse custom rating columns. Us
 
 The first column (`File`) is locked and cannot be renamed or removed.
 
+![PyQC window with custom Motion, Contrast, and Artifacts columns and the right-click column header menu open](../images/custom-columns.png)
+
 ## Add a rating column
 
 To append a new rating column at the right end of the table:

@@ -2,6 +2,8 @@
 
 PyQC is a PyQt5 desktop application for researchers and analysts who review Quality Control (QC) images. It shows static and animated images beside a ratings table. You can customize the columns, export numeric ratings (`0`–`9`) to CSV, and resume work across sessions.
 
+![PyQC main window with a ratings table on the left, a QC image mosaic on the right, and progress indicators in the status bar](docs/images/main-window-rating.png)
+
 ## Quick start
 
 PyQC uses [uv](https://github.com/astral-sh/uv) to manage Python dependencies.

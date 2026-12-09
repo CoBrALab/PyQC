@@ -82,6 +82,8 @@ The PyQC window opens. Notice these three parts of the window:
 - The right pane displays the first image (`subj01_qc`, blue).
 - The status bar at the bottom right shows `1 / 3   3 unrated`.
 
+![PyQC window after step 3 with three unrated practice images and the blue subj01_qc image active](../images/tutorial-initial.png)
+
 If the window does not appear on Linux, check that your terminal session has an active desktop display (`DISPLAY` or `WAYLAND_DISPLAY`).
 
 ## 4. Rate the first image
@@ -152,6 +154,8 @@ Opening CSV file: /home/<user>/pyqc-practice/practice_ratings.csv
 ```
 
 Notice that PyQC loads your previous ratings for `subj01_qc` and `subj02_qc`. It opens row 3 (`subj03_qc`) because row 3 is the first row with an empty rating cell. The status bar shows `3 / 3   1 unrated`.
+
+![PyQC window after CSV resume with rows 1 and 2 rated and the red subj03_qc image active](../images/tutorial-resumed.png)
 
 Now rate `subj03_qc`:
 

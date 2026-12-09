@@ -50,6 +50,8 @@ Watch the status bar at the bottom right to track progress:
 - `139 unrated` shows how many rows still have at least one empty rating cell.
 - `●` shows that the session has unsaved changes.
 
+![PyQC main window with four rated rows, row 5 active, and the unsaved indicator in the status bar](../images/main-window-rating.png)
+
 ## 3. Inspect image details and animations
 
 Animated GIF and animated WebP files play automatically when loaded.
@@ -62,6 +64,8 @@ To inspect fine image details:
 - Fit the image to the current pane with `Ctrl+0` (**View > Zoom to Fit**). In fit mode, the image rescales automatically when you resize the window.
 
 Manual zoom levels stay fixed when you resize the window. Zoom resets to the default auto-fit when you move to another image row.
+
+![PyQC window in Zoom 1:1 view with horizontal and vertical scrollbars around the QC image](../images/zoom-1-1.png)
 
 ## 4. Skip, jump to, or correct ratings
 
