@@ -401,3 +401,45 @@ def test_listlocation_lands_on_first_unrated(qapp, tmp_path):
     window.loadCSV(str(csv_path))
 
     assert window.listlocation == 1
+
+
+def test_blind_filenames_survive_save_and_resume(qapp, tmp_path, capsys):
+    paths = [str(tmp_path / name) for name in ("control.png", "treatment.png")]
+    window = PyQC.MainWindow(files=paths, blind_filenames=True)
+    assert window.tableWidget.item(0, 0).text() == "Image 1"
+    window.numpress("5")
+    window.numpress("4")
+    assert window.tableWidget.item(1, 0).text() == "Image 2"
+    # Neither file exists. The error in the image pane must also be blinded.
+    assert "Image 2" in window.label.text()
+    assert "treatment" not in window.label.text()
+
+    csv_path = str(tmp_path / "treatment.csv")
+    window._write_csv(csv_path)
+    assert "treatment" not in window.statusBar().currentMessage()
+    window.loadCSV(csv_path)
+    assert "treatment" not in capsys.readouterr().out
+    assert window.filelist == paths
+    assert window.listlocation == 1
+    assert window.tableWidget.item(1, 0).text() == "Image 2"
+
+    unblinded = PyQC.MainWindow()
+    unblinded.loadCSV(csv_path)
+    assert unblinded.tableWidget.item(0, 0).text() == "control"
+    assert unblinded.tableWidget.item(0, 1).text() == "5"
+    assert unblinded.tableWidget.item(0, 2).text() == "4"
+
+
+def test_blind_directory_load_keeps_order_and_loads_image(qapp, tmp_path):
+    from PyQt5.QtGui import QImage
+
+    image = QImage(4, 3, QImage.Format_RGB32)
+    image.fill(0)
+    for name in ("group_b.png", "group_a.png"):
+        assert image.save(str(tmp_path / name))
+
+    window = PyQC.MainWindow(blind_filenames=True)
+    window.loadDirectory(str(tmp_path))
+    assert window.filelist[0] == str(tmp_path / "group_a.png")
+    assert window.tableWidget.item(0, 0).text() == "Image 1"
+    assert window.label.content is not None
