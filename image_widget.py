@@ -131,10 +131,11 @@ class SaneDefaultsImageLabel(QLabel):
         # Reserve a slot for actual content
         self.content = None
 
-    def load(self, source, adaptSize=True):
+    def load(self, source, adaptSize=True, *, display_name=None):
         """Load anything that QImageReader or QMovie constructors accept
             adaptSize=True: Initial image size to fit container
             adaptSize=False: Set container's size the same as image
+            display_name: Show only this label on failure to keep the source private
         """
 
         # Use QImageReader to identify animated GIFs for separate handling
@@ -159,9 +160,10 @@ class SaneDefaultsImageLabel(QLabel):
             if image.isNull():
                 self.content = None
                 self.clear()
-                self.setText("Failed to load: {}\n{}".format(
-                    source, image_reader.errorString()
-                ))
+                if display_name is not None:
+                    self.setText(f"Failed to load: {display_name}")
+                    return
+                self.setText(f"Failed to load: {source}\n{image_reader.errorString()}")
                 return
             self.content = SaneQPixmap(image)
             # Adjust the widget size

@@ -31,7 +31,7 @@ import window1
 
 
 class MainWindow(QMainWindow, window1.Ui_MainWindow):
-    def __init__(self, files=None, parent=None):
+    def __init__(self, files=None, parent=None, *, blind_filenames=False):
         super(MainWindow, self).__init__(parent)
         self.setupUi(self)
 
@@ -49,6 +49,7 @@ class MainWindow(QMainWindow, window1.Ui_MainWindow):
         self.action_Zoom_In.triggered.connect(self.zoomIn)
         self.action_Zoom_Out.triggered.connect(self.zoomOut)
 
+        self.blind_filenames = blind_filenames
         self.filelist = list()
         self.path = None
         self.image = None
@@ -94,13 +95,21 @@ class MainWindow(QMainWindow, window1.Ui_MainWindow):
         elif event.key() == Qt.Key_Minus:  # type: ignore[attr-defined]
             self.scaleImage(0.9)
 
+    def _file_label(self, row):
+        if self.blind_filenames:
+            return f"Image {row + 1}"
+        return os.path.splitext(os.path.basename(self.filelist[row]))[0]
+
     def _go_to_row(self, row):
         """Move selection to `row`, load its image, reset zoom. No-op if
         row is out of range or there are no files."""
         if not self.filelist or row < 0 or row >= len(self.filelist):
             return
         self.listlocation = row
-        self.label.load(self.filelist[row])
+        self.label.load(
+            self.filelist[row],
+            display_name=self._file_label(row) if self.blind_filenames else None,
+        )
         self.scrollArea.setWidgetResizable(True)
         self.scaleFactor = None
         self._fit_mode = False
@@ -325,7 +334,8 @@ class MainWindow(QMainWindow, window1.Ui_MainWindow):
         data rows of [path, rating1, rating2, ...]. CSVs without a header row
         are still accepted and assumed to use the default columns.
         """
-        print("Opening CSV file: {}".format(path))
+        if not self.blind_filenames:
+            print(f"Opening CSV file: {path}")
         with open(path, "r", newline="") as f:
             reader = csv.reader(f)
             rows = list(reader)
@@ -370,7 +380,7 @@ class MainWindow(QMainWindow, window1.Ui_MainWindow):
                 file_path = os.path.normpath(os.path.join(csv_dir, file_path))
             self.filelist.append(file_path)
 
-            display = os.path.splitext(os.path.basename(file_path))[0]
+            display = self._file_label(row_idx)
             self.tableWidget.setItem(row_idx, 0, QTableWidgetItem(display))
 
             for column in range(1, len(self.column_names)):
@@ -399,9 +409,8 @@ class MainWindow(QMainWindow, window1.Ui_MainWindow):
     def _populate_from_filelist(self):
         """Render self.filelist into the table and load the first image."""
         self.tableWidget.setRowCount(len(self.filelist))
-        for i, path in enumerate(self.filelist):
-            display = os.path.splitext(os.path.basename(path))[0]
-            self.tableWidget.setItem(i, 0, QTableWidgetItem(display))
+        for i in range(len(self.filelist)):
+            self.tableWidget.setItem(i, 0, QTableWidgetItem(self._file_label(i)))
         self._go_to_row(self.listlocation)
 
     def switchToItem(self, row, column):
@@ -456,7 +465,8 @@ class MainWindow(QMainWindow, window1.Ui_MainWindow):
                     rowdata.append(item.text() if item is not None else "")
                 writer.writerow(rowdata)
         self._dirty = False
-        self._toast(f"Saved {os.path.basename(path)}")
+        message = "Saved ratings" if self.blind_filenames else f"Saved {os.path.basename(path)}"
+        self._toast(message)
         self._refresh_status()
 
     def SaveAs(self):
@@ -613,6 +623,7 @@ Examples:
   pyqc image1.jpg image2.png
   pyqc --directory /path/to/images
   pyqc --csv ratings.csv
+  pyqc --blind-filenames --csv ratings.csv
         """,
     )
     parser.add_argument(
@@ -629,6 +640,11 @@ Examples:
         "-c",
         "--csv",
         help="CSV file to load (resumes from first unrated image)",
+    )
+    parser.add_argument(
+        "--blind-filenames",
+        action="store_true",
+        help="Show image numbers instead of filenames while rating. Saved CSVs retain paths.",
     )
     parser.add_argument(
         "--version",
@@ -657,7 +673,7 @@ Examples:
     if args.csv and args.files:
         parser.error("Cannot specify both --csv and file arguments")
 
-    form = MainWindow()
+    form = MainWindow(blind_filenames=args.blind_filenames)
 
     # Load files based on arguments
     if args.files:

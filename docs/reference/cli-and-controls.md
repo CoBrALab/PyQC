@@ -9,13 +9,13 @@ For task procedures, see [How to install PyQC](../how-to/install-pyqc.md), [How 
 ### Syntax
 
 ```text
-pyqc [-h] [-d DIRECTORY] [-c CSV] [--version] [files ...]
+pyqc [-h] [-d DIRECTORY] [-c CSV] [--blind-filenames] [--version] [files ...]
 ```
 
 When you run PyQC from a local clone with `uv`, prefix the command with `uv run`:
 
 ```text
-uv run pyqc [-h] [-d DIRECTORY] [-c CSV] [--version] [files ...]
+uv run pyqc [-h] [-d DIRECTORY] [-c CSV] [--blind-filenames] [--version] [files ...]
 ```
 
 If you pass no arguments, PyQC opens an empty window with the default columns (`File`, `QC_Raw`, `QC_Pre`).
@@ -33,6 +33,7 @@ If you pass no arguments, PyQC opens an empty window with the default columns (`
 | `--help` | `-h` | None | N/A | Prints CLI usage, options, keyboard shortcut summary, and examples, then exits with code `0`. |
 | `--directory` | `-d` | `DIRECTORY` | `None` | Loads all supported regular image files in the top level of `DIRECTORY`, sorted alphabetically by path. Does not search subdirectories. |
 | `--csv` | `-c` | `CSV` | `None` | Loads column headers, file paths, and ratings from `CSV`. Jumps to the first row with an empty rating cell, or the last row if all cells contain ratings. |
+| `--blind-filenames` | None | None | Off | Replaces filenames with row labels (`Image 1`, `Image 2`, …) in the ratings table and image load errors. |
 | `--version` | None | None | N/A | Prints `PyQC 0.1.0` and exits with code `0`. |
 
 ### Input constraints and exit behavior
@@ -52,7 +53,10 @@ If you pass no arguments, PyQC opens an empty window with the default columns (`
 pyqc image1.jpg image2.png
 pyqc --directory /path/to/images
 pyqc --csv /path/to/ratings.csv
+pyqc --blind-filenames --csv /path/to/ratings.csv
 ```
+
+Use `--blind-filenames` on each run, including when resuming a CSV. It applies to all files opened during the session and preserves their order. File pickers and saved CSVs still show real paths. Check the images and column names for identifying information before sharing them with a rater.
 
 ## Supported image formats
 
@@ -150,7 +154,7 @@ When you move to a different row, zoom resets to default auto-fit (`widgetResiza
 | `<row> / <total>` | Permanent (right) | 1-based index of the active image and total loaded images (for example, `3 / 25`). |
 | `<N> unrated` | Permanent (right) | Appended when `N >= 1` rows have at least one empty rating cell. Omitted when every rating cell in every row is filled. |
 | `●` | Permanent (right) | Appended when unsaved ratings or column changes exist. Cleared when you save or load a new dataset. |
-| `Saved <filename>` | Temporary (left) | Shown for 3 seconds after a CSV write succeeds. |
+| `Saved <filename>` | Temporary (left) | Shown for 3 seconds after a CSV write succeeds. Reads `Saved ratings` with `--blind-filenames`. |
 
 ## Related documentation
 
