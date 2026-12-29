@@ -364,7 +364,9 @@ class MainWindow(QMainWindow, window1.Ui_MainWindow):
 
         for row_idx, rowdata in enumerate(data_rows):
             file_path = rowdata[0]
-            if not os.path.isabs(file_path):
+            # Preserve rooted paths such as /data/image.png even on Windows,
+            # where isabs() requires a drive for these paths since Python 3.13.
+            if not pathlib.Path(file_path).root:
                 file_path = os.path.normpath(os.path.join(csv_dir, file_path))
             self.filelist.append(file_path)
 
